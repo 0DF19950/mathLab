@@ -14,7 +14,9 @@ dataset.
   (or Enter), and the strokes are replaced by a typeset formula (an SVG image
   that syncs to everyone).
 - **Recognize selection**: select any freedraw strokes (yours or a
-  collaborator's) and click **∑ Recognize**.
+  collaborator's, or strokes from an earlier session) and click
+  **∑ Recognize**. Auto-recognition only looks at strokes you drew in the
+  current session, so collaborators' writing never pops up cards for you.
 - **Edit later**: select a converted formula to edit its LaTeX and re-render it.
 
 ```

@@ -9,6 +9,18 @@ const COLLAB = process.env.COLLAB_URL ?? "http://localhost:3002";
 export default defineConfig({
   plugins: [react()],
   define: { "process.env.IS_PREACT": JSON.stringify("false") },
+  // mathjax-full ships CommonJS; pre-bundle the deep imports so they become ESM.
+  optimizeDeps: {
+    include: [
+      "mathjax-full/js/mathjax.js",
+      "mathjax-full/js/input/tex.js",
+      "mathjax-full/js/output/svg.js",
+      "mathjax-full/js/adaptors/liteAdaptor.js",
+      "mathjax-full/js/handlers/html.js",
+      "mathjax-full/js/input/tex/AllPackages.js",
+    ],
+  },
+  build: { chunkSizeWarningLimit: 4000, commonjsOptions: { include: [/mathjax-full/, /node_modules/] } },
   server: {
     host: true,
     port: 5173,
@@ -17,5 +29,4 @@ export default defineConfig({
       "/api": { target: COLLAB },
     },
   },
-  build: { chunkSizeWarningLimit: 4000 },
 });
