@@ -4,13 +4,16 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "build:pages": "tsc && VITE_COLLAB=local VITE_RECOGNIZER=browser BASE_PATH=/mathLab/ vite build --outDir dist-pages",
+    "preview:pages": "vite preview --outDir dist-pages --base /mathLab/ --port 4173"
   },
   "type": "module",
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",
     "katex": "^0.19.2",
     "mathjax-full": "^3.2.1",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "socket.io-client": "^4.8.4"

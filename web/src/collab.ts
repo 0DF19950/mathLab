@@ -15,12 +15,34 @@ import type {
   ExcalidrawImperativeAPI,
   SocketId,
 } from "@excalidraw/excalidraw/types";
-import { io, type Socket } from "socket.io-client";
+import { io } from "socket.io-client";
+import { LocalHub } from "./localHub";
 
 export type User = { id?: string; name: string; color: string };
 
+/** The subset of a Socket.IO socket that Collab uses; LocalHub implements it too. */
+export interface Transport {
+  readonly id: string | undefined;
+  readonly connected: boolean;
+  on(event: string, cb: (data: any) => void): unknown;
+  emit(event: string, data?: any): unknown;
+  volatile?: { emit(event: string, data?: any): unknown };
+  close(): unknown;
+}
+
+/**
+ * VITE_COLLAB = "server" (Socket.IO, default) or "local" (tabs of this browser,
+ * via BroadcastChannel + localStorage; used for the static GitHub Pages demo).
+ */
+export const COLLAB_MODE = (import.meta.env.VITE_COLLAB ?? "server") as "server" | "local";
+
+function createTransport(): Transport {
+  if (COLLAB_MODE === "local") return new LocalHub();
+  return io({ path: "/socket.io", transports: ["websocket", "polling"] }) as unknown as Transport;
+}
+
 export class Collab {
-  private socket: Socket;
+  private socket: Transport;
   private versions = new Map<string, number>();
   private sentFiles = new Set<string>();
   private pending = new Map<string, ExcalidrawElement>();
@@ -37,7 +59,7 @@ export class Collab {
     private me: User,
     private onUsersChange: (users: User[], connected: boolean) => void,
   ) {
-    this.socket = io({ path: "/socket.io", transports: ["websocket", "polling"] });
+    this.socket = createTransport();
     this.socket.on("connect", () => {
       this.socket.emit("join-room", { roomId: this.roomId, user: this.me });
       this.emitUsers();
@@ -145,7 +167,7 @@ export class Collab {
     const now = performance.now();
     if (now - this.lastPointer < 30) return;
     this.lastPointer = now;
-    this.socket.volatile.emit("pointer", {
+    (this.socket.volatile ?? this.socket).emit("pointer", {
       pointer,
       button,
       selectedElementIds: appState.selectedElementIds,

@@ -7,10 +7,13 @@ import { defineConfig } from "vite";
 const COLLAB = process.env.COLLAB_URL ?? "http://localhost:3002";
 
 export default defineConfig({
+  // GitHub Pages serves the demo from /<repo>/; set BASE_PATH=/mathLab/ there.
+  base: process.env.BASE_PATH ?? "/",
   plugins: [react()],
   define: { "process.env.IS_PREACT": JSON.stringify("false") },
   // mathjax-full ships CommonJS; pre-bundle the deep imports so they become ESM.
   optimizeDeps: {
+    exclude: ["onnxruntime-web", "onnxruntime-web/wasm"], // it locates its .wasm files relative to its own module
     include: [
       "mathjax-full/js/mathjax.js",
       "mathjax-full/js/input/tex.js",

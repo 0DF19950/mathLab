@@ -13,10 +13,14 @@ import type {
 } from "@excalidraw/excalidraw/element/types";
 import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Collab, type User } from "./collab";
+import { Collab, COLLAB_MODE, type User } from "./collab";
 import { boxOf, clusterAround, isFreeDraw, toStroke, type Box } from "./ink";
 import { MathCard, type Recognition } from "./MathCard";
 import { renderLatexToSvg } from "./mathRender";
+import { createRecognizer, type RecInfo, type Recognizer } from "./recognition";
+
+// One recognizer for the app; picks the server or the in-browser model.
+const recognizerPromise: Promise<Recognizer> = createRecognizer();
 
 const COLORS = ["#e03131", "#2f9e44", "#1971c2", "#f08c00", "#9c36b5", "#0c8599", "#e8590c", "#5f3dc4"];
 const randomId = (n = 10) =>
@@ -38,7 +42,7 @@ function getMe(): User {
   return me;
 }
 
-type Health = { ok: boolean; step?: number; valid_cer?: number; error?: string } | null;
+type Health = RecInfo | null;
 
 export default function App() {
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
@@ -76,10 +80,10 @@ export default function App() {
   // --- recognizer health --------------------------------------------------
   useEffect(() => {
     const poll = () =>
-      fetch("/api/health")
-        .then((r) => r.json())
+      recognizerPromise
+        .then((r) => r.info())
         .then(setHealth)
-        .catch(() => setHealth({ ok: false, error: "recognizer offline" }));
+        .catch((e) => setHealth({ ok: false, backend: "server", error: String(e?.message ?? e) }));
     poll();
     const t = setInterval(poll, 30000);
     return () => clearInterval(t);
@@ -94,14 +98,9 @@ export default function App() {
       const ids = strokes.map((s) => s.id);
       setRec({ status: "loading", ids, box, latex: "", source });
       try {
-        const res = await fetch("/api/recognize", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ strokes: strokes.map(toStroke) }),
-        });
-        const data = await res.json();
+        const recognizer = await recognizerPromise;
+        const data = await recognizer.recognize(strokes.map(toStroke));
         if (seq !== reqSeq.current) return;
-        if (!res.ok) throw new Error(data.detail || data.error || res.statusText);
         setRec({ status: "ok", ids, box, latex: data.latex, confidence: data.confidence, ms: data.ms, source });
       } catch (err: any) {
         if (seq !== reqSeq.current) return;
@@ -317,11 +316,16 @@ export default function App() {
 
       <div className="status">
         {health === null
-          ? "Connecting to recognizer…"
+          ? "Loading recognizer…"
           : health.ok
-            ? `Recognizer ready · step ${health.step?.toLocaleString()} · valid CER ${((health.valid_cer ?? 0) * 100).toFixed(1)}%`
+            ? `Recognizer ready (${health.backend === "browser" ? "in your browser" : "server"}) · valid CER ${((health.valid_cer ?? 0) * 100).toFixed(1)}%`
             : `Recognizer offline — ${health.error ?? ""}`}
         <span className="sep">·</span> room <code>{roomId}</code>
+        {COLLAB_MODE === "local" && (
+          <>
+            <span className="sep">·</span> demo: syncs between tabs of this browser
+          </>
+        )}
       </div>
     </div>
   );

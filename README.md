@@ -6,6 +6,11 @@ recognizer is trained from scratch on Google's
 [MathWriting](https://github.com/google-research/google-research/tree/master/mathwriting)
 dataset.
 
+**Live demo: https://0df19950.github.io/mathLab/**. It's static, so
+handwriting recognition runs entirely in your browser (the same model,
+exported to ONNX), and collaboration syncs between tabs of the same browser.
+For live collaboration across devices, run the full app (below).
+
 - **Real-time collaboration**: share the room link; everyone sees strokes,
   cursors and selections live. Rooms persist on the server.
 - **Math ink**: write an expression with the pen tool. When you pause, the
@@ -43,6 +48,21 @@ collaborate (Vite also prints a `Network:` URL).
 
 The recognizer loads `recognizer/checkpoints/best.pt` if you trained one,
 otherwise the weights shipped in `recognizer/models/mathlab-ctc-small.pt`.
+
+### Static demo (GitHub Pages)
+
+The demo build swaps the two backends for browser-only ones:
+recognition uses `onnxruntime-web` (the ONNX export matches PyTorch exactly on
+the test inks checked), and collaboration uses a `BroadcastChannel` +
+`localStorage` hub that speaks the server's protocol.
+
+```bash
+(cd recognizer && ../.venv/bin/python scripts/export_onnx.py --checkpoint checkpoints/best.pt)
+./deploy-pages.sh        # builds web/dist-pages and force-pushes it to the gh-pages branch
+```
+
+Build switches: `VITE_RECOGNIZER=server|browser|auto` (auto falls back to the
+browser if `/api/health` doesn't answer) and `VITE_COLLAB=server|local`.
 
 ### Production-style run
 
