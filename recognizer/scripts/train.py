@@ -139,6 +139,7 @@ def main() -> None:
     log = open(out / "train_log.jsonl", "a")
     running, n_running, done = 0.0, 0, False
     timed = False
+    start_step = step
     while not done:
         epoch += 1
         keep = ~is_synth | (np.random.default_rng(epoch).random(len(lengths)) < args.synthetic_fraction)
@@ -161,8 +162,9 @@ def main() -> None:
             running += loss.item()
             n_running += 1
 
-            if not timed and step == 200 and not args.max_steps:
-                per_step = (time.time() - t0) / step
+            if not timed and step - start_step == 200 and not args.max_steps:
+                # Plan the cosine schedule from the measured speed and the remaining time budget.
+                per_step = (time.time() - t0) / (step - start_step)
                 est_total = int(step + (deadline - time.time()) / per_step)
                 timed = True
                 print(f"~{per_step:.3f}s/step -> schedule for {est_total} steps", flush=True)
