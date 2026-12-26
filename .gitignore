@@ -1,0 +1,17 @@
+# MathWriting data (9+ GB, CC BY-NC-SA) — download separately, see README
+mathwriting-2024/
+mathwriting-2024-excerpt/
+*.tar
+*.tgz
+
+# Generated
+recognizer/data/
+recognizer/checkpoints/*
+!recognizer/checkpoints/.gitkeep
+server/data/
+web/dist/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

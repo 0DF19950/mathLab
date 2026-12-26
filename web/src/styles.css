@@ -1,0 +1,76 @@
+html, body, #root, .app {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.app { position: relative; }
+
+/* --- top-right bar ------------------------------------------------------- */
+.topbar { display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot.on { background: #2f9e44; }
+.dot.off { background: #c92a2a; }
+.avatars { display: flex; }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+  color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center;
+  margin-left: -6px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); padding: 0; cursor: default;
+}
+.avatar.me { margin-left: 0; cursor: pointer; }
+.pill {
+  height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-surface-low, #e9ecef);
+  background: var(--island-bg-color, #fff); color: var(--text-primary-color, #1b1b1f);
+  font-size: 13px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  box-shadow: var(--shadow-island, 0 1px 3px rgba(0,0,0,.1));
+}
+.pill:hover { background: var(--button-hover-bg, #f1f0ff); }
+.toggle input { margin: 0; accent-color: #6965db; }
+
+/* --- recognition overlay ------------------------------------------------- */
+.ink-outline {
+  position: absolute; pointer-events: none; border: 1.5px dashed #6965db;
+  border-radius: 8px; background: rgba(105, 101, 219, 0.04); z-index: 4;
+}
+.math-card {
+  position: absolute; z-index: 5; width: 360px; box-sizing: border-box;
+  background: #fff; border: 1px solid #e3e3e8; border-radius: 12px; padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12); font-size: 13px; color: #1b1b1f;
+}
+.math-card .preview { font-size: 20px; min-height: 30px; overflow-x: auto; overflow-y: hidden; padding: 2px 0 6px; }
+.math-card .row { display: flex; align-items: center; gap: 6px; }
+.math-card .actions { margin-top: 8px; }
+.math-card .spacer { flex: 1; }
+.math-card .latex {
+  flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  padding: 6px 8px; border: 1px solid #dee2e6; border-radius: 6px; outline: none;
+}
+.math-card .latex:focus { border-color: #6965db; }
+.math-card button {
+  height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #dee2e6;
+  background: #fff; cursor: pointer; font-size: 12px;
+}
+.math-card button:hover { background: #f8f9fa; }
+.math-card button.primary { background: #6965db; border-color: #6965db; color: #fff; }
+.math-card button.primary:hover { background: #5b57d1; }
+.math-card button:disabled { opacity: .5; cursor: default; }
+.muted { color: #868e96; font-size: 12px; }
+.error { color: #c92a2a; font-size: 12px; margin-top: 4px; }
+
+.floating-action {
+  position: absolute; z-index: 5; height: 34px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid #6965db; background: #6965db; color: #fff; font-size: 13px; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(105,101,219,.3);
+}
+
+/* --- status line --------------------------------------------------------- */
+.status {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 64px; z-index: 3;
+  font-size: 11px; color: #868e96; background: rgba(255,255,255,.85); padding: 3px 10px;
+  border-radius: 999px; pointer-events: none; white-space: nowrap;
+}
+.status code { font-size: 11px; }
+.status .sep { margin: 0 6px; }
+@media (max-width: 730px) { .status { display: none; } }
