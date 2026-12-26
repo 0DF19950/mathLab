@@ -57,6 +57,7 @@ the test inks checked), and collaboration uses a `BroadcastChannel` +
 `localStorage` hub that speaks the server's protocol.
 
 ```bash
+.venv/bin/pip install -r recognizer/requirements-export.txt   # once
 (cd recognizer && ../.venv/bin/python scripts/export_onnx.py --checkpoint checkpoints/best.pt)
 ./deploy-pages.sh        # builds web/dist-pages and force-pushes it to the gh-pages branch
 ```
@@ -117,10 +118,12 @@ cd recognizer
 The API server hot-reloads `best.pt` whenever training writes a better one,
 so you can draw on the board while the model trains.
 
-**Results.** See [`recognizer/RESULTS.md`](recognizer/RESULTS.md). For
+**Results.** The shipped model gets **10.4 % CER** (token level) and **38.5 %
+exact match** on the full MathWriting test split (9.7 % validation CER), after
+about 2 h 20 min of training on a MacBook. Details are in [`recognizer/RESULTS.md`](recognizer/RESULTS.md). For
 reference, the MathWriting paper reports ~4.6 % test CER with a larger CTC
 Transformer trained much longer on accelerators; this laptop model is
-smaller and trained for about 2.5 hours, so expect more mistakes, especially on long
+smaller and trained for a few hours, so expect more mistakes, especially on long
 or deeply nested expressions. Training longer (`--max-minutes`), a larger model
 (`--d-model 384 --layers 8`) or the full synthetic set (`--synthetic-fraction 1`)
 all help.
